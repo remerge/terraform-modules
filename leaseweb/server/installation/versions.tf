@@ -1,8 +1,9 @@
 terraform {
   required_providers {
-    # https://registry.terraform.io/providers/LeaseWeb/leaseweb/latest
+    # https://github.com/remerge/terraform-provider-leaseweb (private registry build)
     leaseweb = {
-      source = "LeaseWeb/leaseweb"
+      source  = "app.terraform.io/remerge/leaseweb"
+      version = "1.32.1-remerge.1"
     }
   }
 }
