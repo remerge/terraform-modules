@@ -231,12 +231,24 @@ resource "nomad_acl_token" "github_actions" {
   global   = true
 }
 
+# Reads the token's secret during the run so that 1Password receives it
+# without Terraform reading it from the token resource's state.
+ephemeral "nomad_acl_token" "github_actions" {
+  accessor_id = nomad_acl_token.github_actions.accessor_id
+}
+
 module "op_github_actions" {
   source    = "../../op/secrets"
   workspace = var.workspace
   prefix    = "nomad"
-  secrets = {
-    "token_${var.cluster}_github_actions" = nomad_acl_token.github_actions.secret_id
+  secrets   = {}
+  # Increment the version when the token is replaced, so that 1Password
+  # receives the new secret.
+  write_only_versions = {
+    "token_${var.cluster}_github_actions" = 1
+  }
+  write_only_secrets = {
+    "token_${var.cluster}_github_actions" = ephemeral.nomad_acl_token.github_actions.secret_id
   }
 }
 
