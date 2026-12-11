@@ -224,6 +224,53 @@ namespace "${nomad_namespace.diverts.name}" {
 EOT
 }
 
+# GitHub Actions deploys log in with the job's OIDC token instead of a stored
+# Nomad token: `nomad login -method=github-actions -type=JWT -login-token=<jwt>`
+# returns a short-lived local token with the github-actions policy. Nomad's JWT
+# auth method has no bound claims, so the binding rule's selector limits
+# logins to repositories of the remerge organization; a token from any other
+# owner matches no rule and the login fails.
+resource "nomad_acl_auth_method" "github_actions" {
+  name           = "github-actions"
+  type           = "JWT"
+  token_locality = "local"
+  max_token_ttl  = var.github_actions_max_token_ttl
+  default        = false
+
+  token_name_format = "github-$${value.repository}"
+
+  config {
+    jwks_url        = "https://token.actions.githubusercontent.com/.well-known/jwks"
+    bound_issuer    = ["https://token.actions.githubusercontent.com"]
+    bound_audiences = ["nomad.${var.cluster}.rmge.net"]
+    signing_algs    = ["RS256"]
+
+    claim_mappings = {
+      repository          = "repository"
+      repository_owner_id = "repository_owner_id"
+      ref                 = "ref"
+      workflow_ref        = "workflow_ref"
+    }
+  }
+}
+
+resource "nomad_acl_role" "github_actions" {
+  name        = "github-actions"
+  description = "Role for GitHub Actions deploys logging in with OIDC"
+
+  policy {
+    name = nomad_acl_policy.github_actions.name
+  }
+}
+
+resource "nomad_acl_binding_rule" "github_actions" {
+  description = "remerge organization repositories"
+  auth_method = nomad_acl_auth_method.github_actions.name
+  bind_type   = "role"
+  bind_name   = nomad_acl_role.github_actions.name
+  selector    = "value.repository_owner_id == \"${var.github_organization_id}\""
+}
+
 resource "nomad_acl_token" "github_actions" {
   name     = "Github Actions"
   type     = "client"
