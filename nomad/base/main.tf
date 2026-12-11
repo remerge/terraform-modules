@@ -225,7 +225,7 @@ EOT
 }
 
 # GitHub Actions deploys log in with the job's OIDC token instead of a stored
-# Nomad token: `nomad login -method=github-actions -type=JWT -login-token=<jwt>`
+# Nomad token: `nomad login -method=github-actions -login-token=<jwt>`
 # returns a short-lived local token with the github-actions policy. Nomad's JWT
 # auth method has no bound claims, so the binding rule's selector limits
 # logins to repositories of the remerge organization; a token from any other
