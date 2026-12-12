@@ -3,10 +3,6 @@ variable "cluster" {
   description = "cluster name"
 }
 
-variable "workspace" {
-  type = string
-}
-
 variable "auth_max_token_ttl" {
   type    = string
   default = "24h0m0s"
