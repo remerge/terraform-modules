@@ -61,6 +61,14 @@ SQL.
 
 With this module, you can create a PostgreSQL instance using Google Cloud SQL.
 
+## google/tfstate
+
+This module creates a repository's Terraform state bucket for tfaction (GCS
+backend and `plan_file_gcs`). It lets only the repository's tfaction plan and
+apply workflows impersonate the service account that owns the state, and gives
+those workflows write-only (plan) and read-only (apply) access to the plan
+files.
+
 ## netbox/cluster
 
 This module helps you document a cluster in Netbox and create a corresponding
