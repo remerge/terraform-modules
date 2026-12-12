@@ -1,7 +1,3 @@
-data "onepassword_vault" "secrets" {
-  name = var.onepassword_secrets_vault_name
-}
-
 resource "nomad_namespace" "default" {
   name        = "default"
   description = "Default shared namespace"
@@ -17,11 +13,6 @@ resource "nomad_node_pool" "default" {
   description = "Default node pool."
 }
 
-data "onepassword_item" "nomad_oidc_client" {
-  vault = data.onepassword_vault.secrets.uuid
-  title = "nomad_oidc_client"
-}
-
 resource "nomad_acl_auth_method" "okta" {
   name           = "Okta"
   type           = "OIDC"
@@ -33,9 +24,11 @@ resource "nomad_acl_auth_method" "okta" {
 
   config {
     oidc_discovery_url = var.okta_discovery_url
-    oidc_client_id     = data.onepassword_item.nomad_oidc_client.username
-    oidc_client_secret = data.onepassword_item.nomad_oidc_client.password
-    oidc_scopes        = ["profile", "email"]
+    # Public Okta client: the login is protected by PKCE, so there is no client
+    # secret to store or rotate.
+    oidc_client_id   = var.okta_client_id
+    oidc_enable_pkce = true
+    oidc_scopes      = ["profile", "email"]
 
     allowed_redirect_uris = [
       "http://localhost:4649/oidc/callback",

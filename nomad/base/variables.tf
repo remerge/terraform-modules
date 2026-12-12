@@ -13,9 +13,10 @@ variable "okta_discovery_url" {
   default = "https://remerge.okta.com"
 }
 
-variable "onepassword_secrets_vault_name" {
-  type    = string
-  default = "secrets"
+variable "okta_client_id" {
+  type        = string
+  description = "Client ID of the public (PKCE, no secret) Nomad app in Okta"
+  default     = "0oa13cwetezl2XiJh418"
 }
 
 variable "github_actions_max_token_ttl" {
