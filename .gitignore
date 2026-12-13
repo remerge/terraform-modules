@@ -65,7 +65,6 @@
 
 secring.*
 
-
 ## https://raw.githubusercontent.com/github/gitignore/main/Global/JetBrains.gitignore
 
 # Covers JetBrains IDEs: IntelliJ, GoLand, RubyMine, PhpStorm, AppCode, PyCharm, CLion, Android Studio, WebStorm and Rider
@@ -156,6 +155,9 @@ http-client.private.env.json
 # Github Copilot persisted session migrations, see: https://github.com/microsoft/copilot-intellij-feedback/issues/712#issuecomment-3322062215
 .idea/**/copilot.data.migration.*.xml
 
+# Kubernetes Plugin
+.idea/kubernetes/configs/kubeconfig_*
+
 ## https://raw.githubusercontent.com/github/gitignore/main/Global/Linux.gitignore
 
 *~
@@ -167,6 +169,7 @@ http-client.private.env.json
 .directory
 
 # Linux trash folder which might appear on any partition or disk
+.Trash/
 .Trash-*
 
 # .nfs files are created when an open file is removed but is still being accessed
@@ -281,7 +284,6 @@ cscope.files
 cscope.out
 cscope.in.out
 cscope.po.out
-
 
 ## https://raw.githubusercontent.com/github/gitignore/main/Global/Vagrant.gitignore
 
@@ -414,7 +416,9 @@ xcuserdata/
 
 # Code coverage profiles and other test artifacts
 *.out
-coverage.*
+coverage.html
+coverage.txt
+coverage.xml
 *.coverprofile
 profile.cov
 
@@ -519,6 +523,9 @@ out
 dist
 .output
 
+# NitroJS
+.nitro/
+
 # Gatsby files
 .cache/
 # Comment in the public line in if your project uses Gatsby and not Next.js
@@ -558,7 +565,7 @@ dist
 # TernJS port file
 .tern-port
 
-# Stores VSCode versions used for testing VSCode extensions
+# Stores Visual Studio Code versions used for testing Visual Studio Code extensions
 .vscode-test
 
 # pnpm
@@ -577,6 +584,17 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Astro generated types
+.astro/
+
+# Turbo Repo (https://turborepo.dev/)
+.turbo
+
+# Nx (https://nx.dev/)
+.nx/cache
+.nx/workspace-data
+.nx/migrate-runs
 
 ## https://raw.githubusercontent.com/github/gitignore/main/Python.gitignore
 
@@ -643,6 +661,8 @@ cover/
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
+db.sqlite3-wal
+db.sqlite3-shm
 
 # Flask stuff:
 instance/
@@ -677,7 +697,7 @@ ipython_config.py
 #   install all needed dependencies.
 # Pipfile.lock
 
-# UV
+# uv
 #   Similar to Pipfile.lock, it is generally recommended to include uv.lock in version control.
 #   This is especially recommended for binary packages to ensure reproducibility, and is more
 #   commonly ignored for libraries.
@@ -741,6 +761,9 @@ ENV/
 env.bak/
 venv.bak/
 
+# Conda environments
+conda-meta/
+
 # Spyder project settings
 .spyderproject
 .spyproject
@@ -748,7 +771,7 @@ venv.bak/
 # Rope project settings
 .ropeproject
 
-# mkdocs documentation
+# mkdocs/Zensical documentation
 /site
 
 # mypy
@@ -779,10 +802,10 @@ cython_debug/
 .abstra/
 
 # Visual Studio Code
-#   Visual Studio Code specific template is maintained in a separate VisualStudioCode.gitignore 
-#   that can be found at https://github.com/github/gitignore/blob/main/Global/VisualStudioCode.gitignore
-#   and can be added to the global gitignore or merged into this file. However, if you prefer, 
-#   you could uncomment the following to ignore the entire vscode folder
+#   Visual Studio Code specific template is maintained in a separate VisualStudioCode.gitignore that
+#   can be found at https://github.com/github/gitignore/blob/main/Global/VisualStudioCode.gitignore
+#   and can be added to the global gitignore or merged into this file. However, if you prefer, you
+#   could uncomment the following to ignore the entire vscode folder
 # .vscode/
 # Temporary file for partial code execution
 tempCodeRunnerFile.py
@@ -864,7 +887,7 @@ build-iPhoneSimulator/
 
 *.rbc
 capybara-*.html
-.rspec
+.rspec-local
 /db/*.sqlite3
 /db/*.sqlite3-journal
 /db/*.sqlite3-[0-9]*
@@ -978,6 +1001,7 @@ terraform.rc
 # Optional: ignore plan files saved before destroying Terraform configuration
 # Uncomment the line below if you want to ignore planout files.
 # planout
+
 # Ignore Yarn Editor SDKs
 .yarn/sdks
 
@@ -1044,3 +1068,7 @@ id_*
 # terraform.tf), so it belongs in version control even though the default
 # Terraform ignore rules exclude override files.
 !/override.tf
+
+# .config/mise holds the repository's mise configuration and tasks, so it
+# belongs in version control even though the Ruby rules ignore /.config.
+!/.config/

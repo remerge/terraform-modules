@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Check mise.lock is locked for all CI + dev platforms"
+set -eu
+# `mise install`/`upgrade` only write lockfile entries for the platform you're
+# on, so a tool added on macOS ships a mise.lock with no linux-x64 entry and
+# CI's `mise install --locked` fails. Re-lock every platform
+# (`lockfile_platforms` in config.toml) and fail if that changed anything —
+# i.e. the committed lockfile was incomplete or stale.
+mise lock --silent --quiet --locked
+git diff --exit-code -- .config/mise/mise.lock

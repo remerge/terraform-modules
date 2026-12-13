@@ -1,0 +1,4 @@
+# Terraform tooling: the terraform binary, run by the terraform:<verb> tasks,
+# pre-commit and the CI workflows. Versions are pinned in mise.lock.
+[tools]
+terraform = "1.17.3"

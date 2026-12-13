@@ -42,7 +42,7 @@ jobs:
     steps:
       - name: Checkout repository
         # https://github.com/actions/checkout/releases
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Workflows that Dependabot triggers receive no Actions secrets, so
       # DEPLOY_USER_SSH_KEY is empty there. Dependabot runs skip the SSH setup
@@ -65,31 +65,25 @@ jobs:
           git config --global advice.detachedHead false
 
       - name: Setup Python
-        uses: actions/setup-python@v7.1.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
 
-      - name: Setup Terraform
-        # https://github.com/hashicorp/setup-terraform/releases
-        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
-        with:
-          # Pinned instead of the latest release while HashiCorp investigates
-          # HCSEC-2026-64; bump deliberately.
-          terraform_version: 1.17.3
-          # The wrapper intercepts terraform's stdout, which breaks the
-          # pre-commit-terraform hooks that parse `terraform` output.
-          terraform_wrapper: false
+      - name: Install mise tools
+        # https://github.com/jdx/mise-action/releases
+        # terraform as pinned in .config/mise/conf.d/terraform.toml
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
 
       - name: Cache Terraform providers
         # https://github.com/actions/cache/releases
-        uses: actions/cache@v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/terraform/plugins
           key: "${{ runner.os }}-tf-plugins-${{ hashFiles('**/.terraform.lock.hcl') }}"
 
       - name: Setup NodeJS
         # https://github.com/actions/setup-node/releases
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24.23.0"
 
