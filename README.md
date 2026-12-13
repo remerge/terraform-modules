@@ -64,19 +64,23 @@ With this module, you can create a PostgreSQL instance using Google Cloud SQL.
 ## google/tfstate
 
 This module creates a repository's Terraform state bucket for tfaction (GCS
-backend and `plan_file_gcs`) and the two identities that use it:
+backend and `plan_file_gcs`) and the two identities that use it, both used by
+nothing but Terraform:
 
-- The apply: only workflow runs on `main` may impersonate the service account
-  that owns the state, matched by GitHub's default subject claim
-  (`repo:<owner>/<name>:ref:refs/heads/main`).
-- The plan: the plan workflow, which runs with the code of any pull request
-  branch, impersonates a read-only account (`tfaction-plan@<project>`) that
-  reads the state, creates plan files and holds `plan_roles` in the project.
-  Read grants outside the project (an organization, another project) belong to
-  the caller, via the `plan_service_account` output.
+- `tfaction-apply@<project>`: only workflow runs on `main` may impersonate it,
+  matched by GitHub's default subject claim
+  (`repo:<owner>/<name>:ref:refs/heads/main`). It holds `apply_roles` in the
+  project, the roles for the resource types the repository manages (no basic
+  roles), and may grant only `apply_grantable_roles` (a conditional
+  `projectIamAdmin`).
+- `tfaction-plan@<project>`: the plan workflow, which runs with the code of any
+  pull request branch, impersonates it. It reads the state, creates plan files
+  and holds `plan_roles` (default `roles/viewer`, `roles/iam.securityReviewer`).
 
-Repositories whose workflows still impersonate the service account directly
-set `legacy_workflows = true` until they switch.
+Grants outside the project (an organization, another project) belong to the
+caller, via the `apply_service_account` and `plan_service_account` outputs.
+Repositories whose workflows still impersonate the project's general service
+account name it in `legacy_service_account` until they switch.
 
 ## netbox/cluster
 

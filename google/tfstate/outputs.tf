@@ -3,7 +3,12 @@ output "bucket" {
   value       = google_storage_bucket.tfstate.name
 }
 
+output "apply_service_account" {
+  description = "Email of the apply account, for grants outside the project."
+  value       = google_service_account.apply.email
+}
+
 output "plan_service_account" {
-  description = "Email of the plan workflow's read-only service account, for the plan workflow's authentication step and for grants outside the project."
+  description = "Email of the plan account, for read grants outside the project."
   value       = google_service_account.plan.email
 }
