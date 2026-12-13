@@ -4,9 +4,9 @@ terraform {
     onepassword = {
       source = "1Password/onepassword"
     }
-    # https://github.com/remerge/terraform-provider-leaseweb (private registry build)
+    # https://registry.terraform.io/providers/remerge/leaseweb (remerge/terraform-provider-leaseweb)
     leaseweb = {
-      source = "app.terraform.io/remerge/leaseweb"
+      source = "remerge/leaseweb"
     }
   }
 }
