@@ -1,0 +1,48 @@
+# Tool and env config is split across conf.d/*.toml; task scripts live under
+# tasks/, and the shell functions they share in lib.sh. This file holds the
+# global settings and the aggregate tasks that fan out to every same-named
+# subtask (e.g. `lint` runs every `**:lint`). The `**` is load-bearing: a single `*` does not cross `:`
+# boundaries and would skip nested tasks like supabase:functions:test.
+
+[settings]
+# Pin resolved tool versions in mise.lock (committed) so CI and local installs
+# use identical versions instead of re-resolving "latest" per environment.
+lockfile = true
+# The platforms every mise.lock entry is resolved for: CI (linux-x64) and the
+# dev machines. Without it, auto-locking during `mise install` and a plain
+# `mise lock` target mise's default set, which adds windows-x64 and cannot be
+# pruned by a later lock. `mise lock` still adds each platform's variants
+# (musl, baseline) the backend publishes.
+lockfile_platforms = ["linux-x64", "linux-arm64", "macos-arm64"]
+
+[tasks.build]
+description = "Build all targets"
+depends = ["**:build"]
+
+[tasks.clean]
+description = "Remove build artifacts and caches"
+depends = ["**:clean"]
+
+[tasks.fmt]
+description = "Run all formatters"
+depends = ["**:fmt"]
+
+[tasks.gen]
+description = "Run all generators"
+depends = ["**:gen"]
+
+[tasks.init]
+description = "Prepare environment and install dependencies"
+depends = ["**:init"]
+
+[tasks.lint]
+description = "Run all linters"
+depends = ["**:lint"]
+
+[tasks.test]
+description = "Run all test suites"
+depends = ["**:test"]
+
+[tasks.up]
+description = "Update environment and dependencies"
+depends = ["**:up"]

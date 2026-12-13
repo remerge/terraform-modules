@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+#MISE description="Upgrade mise-managed tools"
+#MISE depends_post=["mise:lock"]
+set -eu
+# The lockfile is rebuilt from scratch, not refreshed. `mise lock` keeps every
+# existing entry as it is, so an entry written by an older mise never picks up
+# what a newer one would record: the lockfile format version, a tool whose
+# registry backend moved (yamllint went from pipx: to pypi:, which also locks
+# its Python dependencies under locks/), or the removal of a tool dropped from
+# conf.d. Deleting both here, before the upgrade, is what lets them change; the
+# upgrade writes a fresh lockfile and mise:lock completes it for every platform.
+# Deleted first rather than after the upgrade because the other `:up` tasks
+# start as soon as this one ends and their `mise x` calls write entries too.
+rm -f .config/mise/mise.lock
+rm -rf .config/mise/locks
+# --bump rewrites the pins in conf.d to the latest stable version (plain
+# `mise upgrade` respects exact pins and never moves them); mise:lock then
+# regenerates mise.lock via depends_post.
+mise upgrade --bump

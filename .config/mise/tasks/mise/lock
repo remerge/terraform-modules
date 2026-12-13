@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Lock tool versions/URLs for all CI + dev platforms"
+set -eu
+# `mise install` / `mise upgrade` only write lockfile URLs+checksums for the
+# platform you're on, so a tool added on macOS ships a lockfile with no
+# linux-x64 entry and CI's `mise install --locked` fails with "No lockfile URL
+# found ... on platform linux-x64". This locks every tool for every platform the
+# project targets at once (`lockfile_platforms` in config.toml). Run it after
+# adding or bumping a mise tool.
+mise lock

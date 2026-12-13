@@ -84,6 +84,16 @@ a corresponding DNS record in Google Cloud DNS.
 This module allows you to create apex and wildcard DNS records for Nomad
 clients.
 
+## nomad/gcp-wif
+
+This module lets a Nomad cluster's jobs call Google Cloud with their workload
+identity instead of a service account key. It creates the public issuer bucket,
+the `nomad` workload identity pool and the cluster's provider in the cluster's
+Google project, and runs the `docker-auth` system job that keeps the Artifact
+Registry entry of the Docker auth file filled with a short-lived token. Set the
+`issuer` output as `nomad_oidc_issuer` of `remerge.nomad`, and grant jobs
+through `principal_set` (`<principal_set>/attribute.job/<job>`).
+
 ## okta/pam/project
 
 This module lets you create an enrollment token and group assignments for Okta
