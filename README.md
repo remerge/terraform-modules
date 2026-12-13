@@ -64,10 +64,19 @@ With this module, you can create a PostgreSQL instance using Google Cloud SQL.
 ## google/tfstate
 
 This module creates a repository's Terraform state bucket for tfaction (GCS
-backend and `plan_file_gcs`). It lets only the repository's tfaction plan and
-apply workflows impersonate the service account that owns the state, and gives
-those workflows write-only (plan) and read-only (apply) access to the plan
-files.
+backend and `plan_file_gcs`) and the two identities that use it:
+
+- The apply: only workflow runs on `main` may impersonate the service account
+  that owns the state, matched by GitHub's default subject claim
+  (`repo:<owner>/<name>:ref:refs/heads/main`).
+- The plan: the plan workflow, which runs with the code of any pull request
+  branch, impersonates a read-only account (`tfaction-plan@<project>`) that
+  reads the state, creates plan files and holds `plan_roles` in the project.
+  Read grants outside the project (an organization, another project) belong to
+  the caller, via the `plan_service_account` output.
+
+Repositories whose workflows still impersonate the service account directly
+set `legacy_workflows = true` until they switch.
 
 ## netbox/cluster
 
