@@ -118,3 +118,9 @@ variable "subnetwork_project" {
   type    = string
   default = "network-6f9a"
 }
+
+# Network tags on the instance (firewall rules, inventories).
+variable "tags" {
+  type    = list(string)
+  default = []
+}
