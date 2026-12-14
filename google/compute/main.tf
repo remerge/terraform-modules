@@ -39,9 +39,9 @@ data "google_compute_instance_template" "main" {
   name = var.template
 }
 
-resource "google_compute_instance_from_template" "main" {
-  source_instance_template = local.template.self_link
-
+# A plain instance built from the template's settings rather than
+# google_compute_instance_from_template, which cannot be imported.
+resource "google_compute_instance" "main" {
   project = var.project
 
   name     = var.name
@@ -72,13 +72,26 @@ resource "google_compute_instance_from_template" "main" {
   }
 
   # Subnetworks are regional, so an instance placed outside the template's
-  # region needs its own. Overriding this replaces the template's interface,
-  # which carries no external address either.
-  dynamic "network_interface" {
-    for_each = var.subnetwork == null ? [] : [1]
+  # region needs its own subnetwork. Neither carries an external address.
+  network_interface {
+    subnetwork         = coalesce(var.subnetwork, local.template.network_interface[0].subnetwork)
+    subnetwork_project = var.subnetwork == null ? local.template.network_interface[0].subnetwork_project : var.subnetwork_project
+  }
+
+  dynamic "service_account" {
+    for_each = local.template.service_account
     content {
-      subnetwork         = var.subnetwork
-      subnetwork_project = var.subnetwork_project
+      email  = service_account.value.email
+      scopes = service_account.value.scopes
+    }
+  }
+
+  dynamic "shielded_instance_config" {
+    for_each = local.template.shielded_instance_config
+    content {
+      enable_integrity_monitoring = shielded_instance_config.value.enable_integrity_monitoring
+      enable_vtpm                 = shielded_instance_config.value.enable_vtpm
+      enable_secure_boot          = shielded_instance_config.value.enable_secure_boot
     }
   }
 
@@ -138,5 +151,5 @@ module "netbox-vm" {
   cluster  = var.cluster
 
   interface  = var.interface
-  ip_address = google_compute_instance_from_template.main.network_interface[0].network_ip
+  ip_address = google_compute_instance.main.network_interface[0].network_ip
 }
