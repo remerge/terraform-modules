@@ -8,6 +8,6 @@ output "user" {
 }
 
 output "password" {
-  value     = random_password.user.result
+  value     = coalesce(var.password, random_password.user.result)
   sensitive = true
 }

@@ -14,5 +14,5 @@ resource "google_sql_user" "main" {
   project  = var.project
   instance = var.instance
   name     = var.name
-  password = random_password.user.result
+  password = coalesce(var.password, random_password.user.result)
 }
