@@ -53,6 +53,7 @@ resource "google_compute_instance" "main" {
 
   zone         = var.compute_zone
   machine_type = var.machine_type
+  tags         = var.tags
 
   dynamic "scheduling" {
     for_each = var.on_host_maintenance == null ? [] : [1]
