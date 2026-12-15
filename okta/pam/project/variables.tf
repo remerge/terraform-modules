@@ -15,3 +15,9 @@ variable "groups" {
     "Data Platform Team",
   ]
 }
+
+variable "token_description" {
+  description = "Description of the server enrollment token. Change it to rotate the token."
+  type        = string
+  default     = "default"
+}
