@@ -8,5 +8,9 @@ terraform {
     oktapam = {
       source = "okta/oktapam"
     }
+    # https://registry.terraform.io/providers/hashicorp/vault/latest
+    vault = {
+      source = "hashicorp/vault"
+    }
   }
 }

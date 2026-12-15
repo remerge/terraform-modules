@@ -18,10 +18,22 @@ resource "oktapam_project_group" "default" {
   for_each     = toset(var.groups)
 }
 
-# The description forces a new token when it changes: set token_description to
-# rotate the token. Okta PAM deletes the old one with it; servers that already
-# enrolled keep working.
+# Every argument forces a new token, so the description carries token_version:
+# bumping it rotates the token. Okta PAM deletes the old one with it; servers
+# that already enrolled keep working.
 resource "oktapam_server_enrollment_token" "default" {
-  description  = var.token_description
+  description  = "v${var.token_version}"
   project_name = oktapam_project.default.name
+}
+
+# The token, for whatever enrolls servers outside the calling repository
+# (remerge/network's Leaseweb installations, the PXE playbooks). Write-only, so
+# this resource keeps no copy of it in state; token_version rewrites it.
+resource "vault_kv_secret_v2" "enrollment_token" {
+  mount = var.vault_mount
+  name  = "oktapam/${var.name}"
+  data_json_wo = jsonencode({
+    enrollment_token = oktapam_server_enrollment_token.default.token
+  })
+  data_json_wo_version = var.token_version
 }

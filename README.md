@@ -96,12 +96,14 @@ through `principal_set` (`<principal_set>/attribute.job/<job>`).
 
 ## okta/pam/project
 
-This module lets you create an enrollment token and group assignments for Okta
-Advanced Server Access (ScaleFT).
+This module manages an Okta Advanced Server Access (ScaleFT) project, its group
+assignments and its server enrollment token. It writes the token to Vault at
+`<vault_mount>/oktapam/<name>` (field `enrollment_token`, write-only), so callers
+need the `hashicorp/vault` provider and write access to that path.
 
-To rotate the enrollment token, change `token_description` (for example to the
-rotation date). Okta PAM issues a new token and deletes the old one; servers
-that already enrolled keep working. The `token` output is sensitive.
+`token_version` is required. Bump it to rotate the token: Okta PAM issues a new
+token, deletes the old one and the module rewrites the Vault secret; servers
+that already enrolled keep working.
 
 ## sendgrid
 
