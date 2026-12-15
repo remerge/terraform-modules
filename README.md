@@ -99,6 +99,10 @@ through `principal_set` (`<principal_set>/attribute.job/<job>`).
 This module lets you create an enrollment token and group assignments for Okta
 Advanced Server Access (ScaleFT).
 
+To rotate the enrollment token, change `token_description` (for example to the
+rotation date). Okta PAM issues a new token and deletes the old one; servers
+that already enrolled keep working. The `token` output is sensitive.
+
 ## sendgrid
 
 With this module, you can create a SendGrid API token for SMTP relay access.

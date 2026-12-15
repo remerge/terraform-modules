@@ -18,7 +18,10 @@ resource "oktapam_project_group" "default" {
   for_each     = toset(var.groups)
 }
 
+# The description forces a new token when it changes: set token_description to
+# rotate the token. Okta PAM deletes the old one with it; servers that already
+# enrolled keep working.
 resource "oktapam_server_enrollment_token" "default" {
-  description  = "default"
+  description  = var.token_description
   project_name = oktapam_project.default.name
 }
