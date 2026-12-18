@@ -46,6 +46,15 @@ resource "google_sql_database_instance" "main" {
       query_insights_enabled = true
     }
 
+    dynamic "deny_maintenance_period" {
+      for_each = var.deny_maintenance_period[*]
+      content {
+        start_date = deny_maintenance_period.value.start_date
+        end_date   = deny_maintenance_period.value.end_date
+        time       = deny_maintenance_period.value.time
+      }
+    }
+
     # https://docs.bridgecrew.io/docs/bc_gcp_sql_2
     database_flags {
       name  = "log_checkpoints"

@@ -65,3 +65,13 @@ variable "deletion_protection" {
   type        = bool
   default     = true
 }
+
+variable "deny_maintenance_period" {
+  description = "Period when Cloud SQL must not run maintenance, up to 90 days. Dates are YYYY-MM-DD, or MM-DD to repeat every year. Time is when the period starts and ends, in UTC."
+  type = object({
+    start_date = string
+    end_date   = string
+    time       = optional(string, "00:00:00")
+  })
+  default = null
+}
