@@ -71,10 +71,20 @@ locals {
   principal_set = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.nomad.name}"
 }
 
+locals {
+  docker_auth_jobspec = templatefile("${path.module}/docker-auth.nomad.hcl.tftpl", {
+    target    = var.docker_auth_target
+    namespace = var.namespace
+    region    = var.cluster
+    audience  = local.audience
+    registry  = var.docker_auth_registry
+  })
+}
+
 resource "nomad_job" "docker_auth" {
   count = var.docker_auth ? 1 : 0
 
-  jobspec = file("${path.module}/docker-auth.nomad.hcl")
+  jobspec = local.docker_auth_jobspec
 
   hcl2 {
     vars = {
