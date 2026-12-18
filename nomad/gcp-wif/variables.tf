@@ -17,8 +17,27 @@ variable "jwks_writer" {
 
 variable "docker_auth" {
   type        = bool
-  description = "Run the docker-auth system job that keeps the Artifact Registry entry of the Docker auth file current"
+  description = "Submit the Docker authentication job through Terraform. Set false to review and deploy a targeted job separately."
   default     = true
+}
+
+variable "docker_auth_target" {
+  description = "Limit renewal to one client with a dedicated writable Nomad host volume. Omit for the existing fleet system job."
+  type = object({
+    job_id     = string
+    node_pool  = string
+    node_name  = string
+    datacenter = string
+    volume     = string
+  })
+  default = null
+
+  validation {
+    condition = var.docker_auth_target == null ? true : alltrue([
+      for name in values(var.docker_auth_target) : can(regex("^[A-Za-z0-9][A-Za-z0-9_.-]*$", name))
+    ])
+    error_message = "Specify a job ID, node pool, node name, datacenter and host volume without wildcards."
+  }
 }
 
 variable "docker_auth_registry" {

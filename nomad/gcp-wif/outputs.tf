@@ -17,3 +17,8 @@ output "principal_set" {
   description = "All identities of the pool; append /attribute.job/<job> to grant one job"
   value       = local.principal_set
 }
+
+output "docker_auth_jobspec" {
+  description = "Standalone Nomad HCL for a targeted deployment. Contains public settings only. Null for the fleet job."
+  value       = var.docker_auth_target == null ? null : local.docker_auth_jobspec
+}
